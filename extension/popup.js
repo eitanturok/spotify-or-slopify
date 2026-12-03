@@ -10,10 +10,10 @@ const steps = [
 function show(status) {
   const done = status?.step === 3;
   const result = done ? status.probability ?? null : undefined;
-  const { label, color, mouth } = level(result);
+  const { label, color } = level(result);
   const percent = Math.round(result * 100);
 
-  $("robot").innerHTML = robot(mouth, 72);
+  $("robot").innerHTML = robot(72);
   $("robot").style.color = color;
   $("title").textContent = status?.title.replace(" | Spotify", "") ?? "";
   $("verdict").textContent = done ? (isNaN(percent) ? label : `${percent}% AI · ${label}`) : "";

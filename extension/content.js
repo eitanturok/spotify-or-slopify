@@ -2,7 +2,8 @@ const API_URL = "https://eitanturok--spotify-or-slopify-detector-detect.us-east.
 
 const results = {};
 const badge = document.createElement("span");
-badge.style.cssText = "display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font: 700 12px system-ui; white-space: nowrap";
+badge.style.cssText = "position: absolute; z-index: 1; transform: translateX(-50%); display: flex; align-items: center; font: 700 11px system-ui; white-space: nowrap";
+const pulse = badge.animate([{ opacity: 1 }, { opacity: 0.3 }], { duration: 700, iterations: Infinity, direction: "alternate" });
 
 const save = (song, status) => chrome.storage.local.set({ status: { song, title: document.title, ...status } });
 
@@ -26,11 +27,14 @@ async function check(song, album, title) {
 }
 
 function render(result) {
-  const { label, color, mouth } = level(result && (result.probability ?? null));
-  const percent = Math.round(result?.probability * 100);
-  badge.innerHTML = robot(mouth, 18) + (isNaN(percent) ? "" : `${percent}%`);
-  badge.title = isNaN(percent) ? label : `${label}: ${percent}% chance it's AI (judged from Spotify's 30-second preview)`;
+  const probability = result && (result.probability ?? null);
+  const { label, color, showPercent } = level(probability);
+  const percent = Math.round(probability * 100);
+  const percentText = showPercent ? `<span style="position: absolute; right: 100%; margin-right: 3px">${percent}%</span>` : "";
+  badge.innerHTML = percentText + robot(16);
+  badge.title = probability == null ? label : `${label}: ${percent}% chance it's AI (judged from Spotify's 30-second preview)`;
   badge.style.color = color;
+  probability === undefined ? pulse.play() : pulse.cancel();
 }
 
 async function update() {
@@ -41,10 +45,11 @@ async function update() {
   const title = link.textContent.trim();
   const song = `${album}/${title}`;
 
-  if (!badge.isConnected) {
-    const addButton = widget.querySelector("button[aria-label]:not([data-testid])");
-    addButton ? addButton.after(badge) : widget.append(badge);
-  }
+  const addButton = widget.querySelector("button[aria-label]:not([data-testid])");
+  if (!addButton) return;
+  if (badge.previousElementSibling !== addButton) addButton.after(badge);
+  badge.style.left = `${addButton.offsetLeft + addButton.offsetWidth / 2}px`;
+  badge.style.top = `${addButton.offsetTop + addButton.offsetHeight + 2}px`;
   if (badge.dataset.song === song) return;
 
   badge.dataset.song = song;

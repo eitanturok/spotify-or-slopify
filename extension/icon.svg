@@ -1,8 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="128" height="128">
-<g transform="translate(0 0) scale(1.0)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<path d="M12 9V2.5q3.5 1.2 3.2 5" stroke="#1db954" stroke-width="1.8"/>
-<rect x="1.5" y="12" width="3" height="6" rx="1.5" fill="#1db954"/><rect x="19.5" y="12" width="3" height="6" rx="1.5" fill="#1db954"/>
-<rect x="4" y="8.5" width="16" height="13" rx="4.5" fill="#1db954"/>
-<circle cx="9" cy="13.5" r="1.6" fill="#121212"/><circle cx="15" cy="13.5" r="1.6" fill="#121212"/>
-<path d="M9.5 16.5q2.5 2 5 0" stroke="#121212" stroke-width="1.5"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<rect width="128" height="128" rx="28" fill="#121212"/>
+<g transform="translate(12 10) scale(3.25)" color="#e5484d">
+  <path d="M16 10V4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="16" cy="3.6" r="2.4" fill="currentColor"/>
+  <path d="M5.2 17.5a10.8 10.8 0 0 1 21.6 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <rect x="2.2" y="15.5" width="5" height="8.5" rx="2.5" fill="currentColor"/>
+  <rect x="24.8" y="15.5" width="5" height="8.5" rx="2.5" fill="currentColor"/>
+  <circle cx="16" cy="19.5" r="9.3" fill="currentColor"/>
+  <rect x="10" y="16" width="12" height="6" rx="3" fill="#121212"/>
+  <circle cx="13.2" cy="19" r="1.5" fill="currentColor"/>
+  <circle cx="18.8" cy="19" r="1.5" fill="currentColor"/>
+  <path d="M13 25.3h6" stroke="#121212" stroke-width="1.6" stroke-linecap="round"/>
+</g>
 </svg>
