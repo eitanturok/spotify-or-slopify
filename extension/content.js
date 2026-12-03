@@ -13,7 +13,7 @@ async function check(song, album, title) {
     const data = new DOMParser().parseFromString(html, "text/html").getElementById("__NEXT_DATA__")?.textContent;
     const tracks = JSON.parse(data ?? "{}").props?.pageProps?.state?.data?.entity?.trackList ?? [];
     const preview = tracks.find((track) => track.title === title)?.audioPreview?.url;
-    if (!preview) return { error: "Spotify doesn't have a sample of this song, so we can't check it." };
+    if (!preview) return { error: "Spotify doesn't have a 30-second preview of this song, so we can't check it." };
 
     save(song, { step: 2 });
     const response = await fetch(`${API_URL}?preview=${encodeURIComponent(preview)}`);
@@ -29,7 +29,7 @@ function render(result) {
   const { label, color, mouth } = level(result && (result.probability ?? null));
   const percent = Math.round(result?.probability * 100);
   badge.innerHTML = robot(mouth, 18) + (isNaN(percent) ? "" : `${percent}%`);
-  badge.title = isNaN(percent) ? label : `${label}: ${percent}% chance it's AI`;
+  badge.title = isNaN(percent) ? label : `${label}: ${percent}% chance it's AI (judged from Spotify's 30-second preview)`;
   badge.style.color = color;
 }
 

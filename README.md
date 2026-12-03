@@ -6,6 +6,8 @@ A Chrome extension that puts a little robot next to the song playing on Spotify 
 
 <img src="assets/levels.svg" width="468" alt="Green robot: human, under 33%. Yellow: unsure, 33–66%. Red: AI, over 66%. Gray: checking.">
 
+**It judges each song from Spotify's 30-second preview only.** That's the clip Spotify picks to preview the song, usually from the middle rather than the start. AI artifacts that only show up elsewhere in the song are missed.
+
 ## How it works
 
 1. A content script reads the playing song's title and album from Spotify's now-playing bar.

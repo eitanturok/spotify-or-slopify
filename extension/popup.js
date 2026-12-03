@@ -3,8 +3,8 @@ const $ = (id) => document.getElementById(id);
 
 const steps = [
   "Play a song and we'll check it automatically.",
-  "Step 1 of 2: Getting a 30-second sample of the song…",
-  "Step 2 of 2: Our AI detector is listening to the sample…",
+  "Step 1 of 2: Getting Spotify's 30-second preview of the song…",
+  "Step 2 of 2: Our AI detector is listening to those 30 seconds…",
 ];
 
 function show(status) {
