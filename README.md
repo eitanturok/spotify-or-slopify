@@ -28,7 +28,7 @@ The endpoint is built to start fast. It uses CPU-only torch wheels, bakes the mo
 Test it with any audio file:
 
 ```bash
-curl --data-binary @song.mp3 https://eitanturok--spotify-ai-detector-detector-detect.modal.run
+curl --data-binary @song.mp3 https://eitanturok--spotify-ai-detector-detector-detect.us-east.modal.run
 ```
 
 ## Load the extension
