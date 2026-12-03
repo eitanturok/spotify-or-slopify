@@ -13,10 +13,12 @@ It records 20 seconds of the Spotify tab's audio and sends it to a [Modal](https
 
 ## Deploy the backend
 
+Install [uv](https://docs.astral.sh/uv/), then:
+
 ```bash
-pip install modal fastapi
-modal setup
-modal deploy app.py
+uv sync
+uv run modal setup
+uv run modal deploy app.py
 ```
 
 Copy the URL that `modal deploy` prints into `extension/config.js`.
