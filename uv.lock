@@ -1020,7 +1020,7 @@ wheels = [
 ]
 
 [[package]]
-name = "spotify-ai-detector"
+name = "spotify-or-slopify"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

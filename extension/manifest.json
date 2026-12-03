@@ -1,10 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Is This AI?",
+  "name": "Spotify or Slopify",
   "version": "1.0",
-  "description": "Tells you if the song playing on Spotify Web is AI-generated.",
-  "permissions": ["activeTab", "tabCapture", "offscreen", "storage"],
-  "host_permissions": ["https://*.modal.run/*"],
-  "background": { "service_worker": "background.js" },
-  "action": { "default_popup": "popup.html" }
+  "description": "Shows next to the playing song on Spotify Web whether it's AI-generated.",
+  "content_scripts": [{ "matches": ["https://open.spotify.com/*"], "js": ["content.js"] }]
 }

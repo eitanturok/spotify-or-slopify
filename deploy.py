@@ -11,6 +11,6 @@ with modal.enable_output():
     app.deploy()
 
 url = modal.Cls.from_name(app.name, "Detector")().detect.get_web_url()
-js = Path(__file__).parent / "extension" / "offscreen.js"
+js = Path(__file__).parent / "extension" / "content.js"
 js.write_text(re.sub(r'API_URL = ".*"', f'API_URL = "{url}"', js.read_text()))
-print(f"\n{url}\nsaved to extension/offscreen.js")
+print(f"\n{url}\nsaved to extension/content.js")

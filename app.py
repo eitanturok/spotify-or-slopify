@@ -1,11 +1,11 @@
 import subprocess
 
 import modal
-from fastapi import HTTPException, Request
+from fastapi import HTTPException, Response
 
 MODEL = "awsaf49/sonics-spectttra-alpha-5s"
 
-app = modal.App("spotify-ai-detector")
+app = modal.App("spotify-or-slopify")
 
 
 def download_model():
@@ -37,14 +37,15 @@ class Detector:
         self.window = self.model.config.audio.max_time * 16000
         self.model(torch.zeros(1, self.window))
 
-    @modal.fastapi_endpoint(method="POST")
-    async def detect(self, request: Request):
-        ffmpeg = ["ffmpeg", "-i", "pipe:0", "-ac", "1", "-ar", "16000", "-f", "f32le", "pipe:1"]
-        pcm = subprocess.run(ffmpeg, input=await request.body(), capture_output=True, check=True).stdout
-        audio = torch.from_numpy(np.frombuffer(pcm, np.float32).copy())
-        if audio.abs().max() < 1e-4:
-            raise HTTPException(400, "No audio captured. Is a song playing?")
+    @modal.fastapi_endpoint()
+    def detect(self, preview: str, response: Response):
+        response.headers["Access-Control-Allow-Origin"] = "https://open.spotify.com"
+        if not preview.startswith("https://p.scdn.co/"):
+            raise HTTPException(400, "Not a Spotify preview URL")
 
+        ffmpeg = ["ffmpeg", "-i", preview, "-ac", "1", "-ar", "16000", "-f", "f32le", "pipe:1"]
+        pcm = subprocess.run(ffmpeg, capture_output=True, check=True).stdout
+        audio = torch.from_numpy(np.frombuffer(pcm, np.float32).copy())
         audio = torch.nn.functional.pad(audio, (0, max(0, self.window - len(audio))))
         clips = audio.unfold(0, self.window, self.window)
         clips = clips / clips.std(dim=1, keepdim=True).clamp(min=1e-6)

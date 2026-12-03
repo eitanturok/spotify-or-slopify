@@ -1,5 +1,5 @@
 [project]
-name = "spotify-ai-detector"
+name = "spotify-or-slopify"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = ["fastapi>=0.115", "modal>=1.0"]
