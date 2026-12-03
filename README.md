@@ -1,10 +1,10 @@
+<p align="center"><img src="extension/icon.svg" width="96" alt="Spotify or Slopify robot logo"></p>
+
 # Spotify or Slopify
 
-A Chrome extension that puts a 🤖 badge next to the song playing on Spotify Web, showing how likely it is to be AI-generated:
+A Chrome extension that puts a little robot next to the song playing on Spotify Web. Its color shows how likely the song is to be AI-generated:
 
-- 🟢 under 33%: human
-- 🟡 33–66%: unsure
-- 🔴 over 66%: AI
+<img src="assets/levels.svg" width="468" alt="Green robot: human, under 33%. Yellow: unsure, 33–66%. Red: AI, over 66%. Gray: checking.">
 
 ## How it works
 

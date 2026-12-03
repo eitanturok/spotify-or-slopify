@@ -3,5 +3,6 @@
   "name": "Spotify or Slopify",
   "version": "1.0",
   "description": "Shows next to the playing song on Spotify Web whether it's AI-generated.",
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
   "content_scripts": [{ "matches": ["https://open.spotify.com/*"], "js": ["content.js"] }]
 }
