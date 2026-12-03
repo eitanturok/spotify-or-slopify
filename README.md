@@ -8,8 +8,8 @@ A Chrome extension that puts a little robot next to the song playing on Spotify 
 
 ## How it works
 
-1. A content script reads the playing track's ID from Spotify's now-playing bar.
-2. It fetches the track's public embed page, `open.spotify.com/embed/track/<id>`, which contains a 30-second preview MP3.
+1. A content script reads the playing song's title and album from Spotify's now-playing bar.
+2. It fetches the album's public embed page, `open.spotify.com/embed/album/<id>`, which lists a 30-second preview MP3 for every track, and picks the playing song by title.
 3. It sends the preview URL to a [Modal](https://modal.com) endpoint. The endpoint downloads the preview and scores each 5-second window with [SONICS](https://github.com/awsaf49/sonics) (ICLR 2025), then returns the average.
 
 There's no tab recording, which wouldn't work anyway: Spotify's web player audio is DRM-protected, so browsers hand extensions silence. [Spot-if-AI](https://github.com/QosmoInc/Spot-if-AI) and [Soulless](https://github.com/Prototypr/ai-music-classifier) use preview clips for the same reason.

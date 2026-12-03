@@ -4,16 +4,18 @@ const results = {};
 const badge = document.createElement("span");
 badge.style.cssText = "display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font: 700 12px system-ui; white-space: nowrap";
 
-const save = (track, status) => chrome.storage.local.set({ status: { track, title: document.title, ...status } });
+const save = (song, status) => chrome.storage.local.set({ status: { song, title: document.title, ...status } });
 
-async function check(track) {
+async function check(song, album, title) {
   try {
-    save(track, { step: 1 });
-    const embed = await (await fetch(`/embed/track/${track}`)).text();
-    const preview = embed.match(/"audioPreview":\{"url":"(.*?)"/)?.[1];
+    save(song, { step: 1 });
+    const html = await (await fetch(`/embed/album/${album}`)).text();
+    const data = new DOMParser().parseFromString(html, "text/html").getElementById("__NEXT_DATA__")?.textContent;
+    const tracks = JSON.parse(data ?? "{}").props?.pageProps?.state?.data?.entity?.trackList ?? [];
+    const preview = tracks.find((track) => track.title === title)?.audioPreview?.url;
     if (!preview) return { error: "Spotify doesn't have a sample of this song, so we can't check it." };
 
-    save(track, { step: 2 });
+    save(song, { step: 2 });
     const response = await fetch(`${API_URL}?preview=${encodeURIComponent(preview)}`);
     if (!response.ok) throw new Error(`detector returned ${response.status}`);
     return { probability: (await response.json()).ai_probability };
@@ -32,23 +34,25 @@ function render(result) {
 }
 
 setInterval(async () => {
-  const bar = document.querySelector('[data-testid="now-playing-widget"], [aria-label="Now playing bar"]');
-  const hrefs = [...(bar?.querySelectorAll("a[href]") ?? [])].map((a) => decodeURIComponent(a.href));
-  const track = hrefs.map((href) => href.match(/track[:/]([A-Za-z0-9]{22})/)?.[1]).find(Boolean);
-  if (!track) return;
+  const widget = document.querySelector('[data-testid^="now-playing-widget"]');
+  const link = widget?.querySelector('[data-testid="context-item-link"]');
+  const album = link?.getAttribute("href")?.match(/album\/(\w+)/)?.[1];
+  if (!album) return;
+  const title = link.textContent.trim();
+  const song = `${album}/${title}`;
 
   if (!badge.isConnected) {
-    const addButton = bar.querySelector('[data-testid="add-button"]');
-    addButton ? addButton.after(badge) : bar.append(badge);
+    const addButton = widget.querySelector("button[aria-label]:not([data-testid])");
+    addButton ? addButton.after(badge) : widget.append(badge);
   }
-  if (badge.dataset.track === track) return;
+  if (badge.dataset.song === song) return;
 
-  badge.dataset.track = track;
+  badge.dataset.song = song;
   render(undefined);
-  results[track] ??= check(track);
-  const result = await results[track];
-  if (result.error) delete results[track];
-  if (badge.dataset.track !== track) return;
+  results[song] ??= check(song, album, title);
+  const result = await results[song];
+  if (result.error) delete results[song];
+  if (badge.dataset.song !== song) return;
   render(result);
-  save(track, { step: 3, ...result });
+  save(song, { step: 3, ...result });
 }, 1000);
