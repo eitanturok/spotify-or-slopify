@@ -35,6 +35,8 @@ uv run --with torch==2.7.1 --with torchaudio==2.7.1 --with torchvision==0.22.1 -
 
 To try a different ONNX model, change `MODEL` and `WINDOW` at the top of `extension/offscreen.js`.
 
+In the browser, a 30-second preview takes about 0.5–3 seconds to check, depending on the computer. The first check also loads the model, which takes about 2 seconds. Chrome decodes and resamples the MP3 itself. SONICS is sensitive to the resampling filter in the 6–8 kHz band, so scores can differ by up to about 0.15 from those computed with ffmpeg or librosa, mostly on borderline songs.
+
 ## Publish to the Chrome Web Store
 
 ```bash

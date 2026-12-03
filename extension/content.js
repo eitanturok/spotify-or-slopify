@@ -61,3 +61,4 @@ async function update() {
 }
 
 new MutationObserver(update).observe(document.body, { childList: true, subtree: true, characterData: true });
+update();
