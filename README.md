@@ -18,12 +18,10 @@ Install [uv](https://docs.astral.sh/uv/), then:
 ```bash
 uv sync
 uv run modal setup
-MODAL_IMAGE_BUILDER_VERSION=2025.06 uv run modal deploy app.py
+uv run deploy.py
 ```
 
-If your workspace already defaults to image builder 2025.06, you can drop that variable.
-
-Make sure the URL that `modal deploy` prints matches `API_URL` in `extension/config.js`.
+This deploys the app, prints the endpoint URL, and saves it to `extension/config.js` for you.
 
 The endpoint is built to start fast. It uses CPU-only torch wheels, bakes the model weights into the image, takes a memory snapshot after the model loads and runs a warm-up pass, and keeps one container warm (`min_containers=1`). Set `min_containers=0` once the hackathon is over so it stops costing money while idle.
 
