@@ -1,5 +1,3 @@
-const API_URL = "https://eitanturok--spotify-or-slopify-detector-detect.us-east.modal.run";
-
 const results = {};
 const badge = document.createElement("span");
 badge.style.cssText = "position: absolute; z-index: 1; transform: translateX(-50%); display: flex; align-items: center; font: 700 11px system-ui; white-space: nowrap";
@@ -17,12 +15,12 @@ async function check(song, album, title) {
     if (!preview) return { error: "Spotify doesn't have a 30-second preview of this song, so we can't check it." };
 
     save(song, { step: 2 });
-    const response = await fetch(`${API_URL}?preview=${encodeURIComponent(preview)}`);
-    if (!response.ok) throw new Error(`detector returned ${response.status}`);
-    return { probability: (await response.json()).ai_probability };
+    const result = await chrome.runtime.sendMessage({ preview });
+    if (result.error) throw new Error(result.error);
+    return result;
   } catch (error) {
-    console.error("[spotify-or-slopify]", error);
-    return { error: "Couldn't reach the AI detector. Try again in a minute." };
+    console.error("[slopify]", error);
+    return { error: "Something went wrong checking this song. Try playing it again." };
   }
 }
 
