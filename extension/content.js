@@ -33,7 +33,7 @@ function render(result) {
   badge.style.color = color;
 }
 
-setInterval(async () => {
+async function update() {
   const widget = document.querySelector('[data-testid^="now-playing-widget"]');
   const link = widget?.querySelector('[data-testid="context-item-link"]');
   const album = link?.getAttribute("href")?.match(/album\/(\w+)/)?.[1];
@@ -55,4 +55,6 @@ setInterval(async () => {
   if (badge.dataset.song !== song) return;
   render(result);
   save(song, { step: 3, ...result });
-}, 1000);
+}
+
+new MutationObserver(update).observe(document.body, { childList: true, subtree: true, characterData: true });
