@@ -1,37 +1,26 @@
-import { SECONDS } from "./config.js";
-
-const button = document.querySelector("button");
-const title = document.querySelector("#title");
-const score = document.querySelector("#score");
-const verdict = document.querySelector("#verdict");
-
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-const onSpotify = tab.url?.startsWith("https://open.spotify.com");
+const button = document.querySelector("button");
+const score = document.querySelector("b");
+const text = document.querySelector("p");
+
+if (!tab.url?.startsWith("https://open.spotify.com")) {
+  button.disabled = true;
+  text.textContent = "Open open.spotify.com to check a song.";
+}
 
 button.onclick = async () => {
   const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
-  chrome.runtime.sendMessage({ type: "start", streamId, title: tab.title });
+  await chrome.storage.local.set({ check: { title: tab.title } });
+  chrome.runtime.sendMessage({ streamId, title: tab.title });
 };
 
 function render(check) {
-  button.disabled = !onSpotify || ["listening", "analyzing"].includes(check?.status);
-  if (!onSpotify) return (verdict.textContent = "Open open.spotify.com to check a song.");
-  if (!check) return;
-
-  title.textContent = check.title;
-  score.textContent = "";
-  score.className = "";
-
-  if (check.status === "listening") verdict.textContent = `Listening for ${SECONDS} seconds…`;
-  if (check.status === "analyzing") verdict.textContent = "Analyzing…";
-  if (check.status === "error") verdict.textContent = check.error;
-  if (check.status === "done") {
-    const isAI = check.ai_probability > 0.5;
-    score.textContent = `${Math.round(check.ai_probability * 100)}%`;
-    score.className = isAI ? "ai" : "human";
-    verdict.textContent = isAI ? "Likely AI-generated" : "Likely human-made";
-  }
+  if (!check || button.disabled) return;
+  const percent = Math.round(check.ai_probability * 100);
+  score.textContent = isNaN(percent) ? "" : `${percent}% AI`;
+  score.className = percent > 50 ? "ai" : "human";
+  text.textContent = check.error ?? (isNaN(percent) ? `Listening to ${check.title}…` : check.title);
 }
 
 render((await chrome.storage.local.get("check")).check);
-chrome.storage.onChanged.addListener((changes) => render(changes.check?.newValue));
+chrome.storage.onChanged.addListener((changes) => render(changes.check.newValue));

@@ -1,41 +1,26 @@
-import { API_URL, SECONDS } from "./config.js";
+const API_URL = "https://eitanturok--spotify-ai-detector-detector-detect.us-east.modal.run";
+const SECONDS = 20;
 
-const update = (fields) => chrome.runtime.sendMessage({ type: "update", ...fields });
+const { streamId, title } = Object.fromEntries(new URLSearchParams(location.search));
 
-chrome.runtime.onMessage.addListener((message) => {
-  if (message.type === "record") check(message.streamId);
-});
-
-async function check(streamId) {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: streamId } },
-    });
-
-    const speakers = new AudioContext();
-    speakers.createMediaStreamSource(stream).connect(speakers.destination);
-
-    const audio = await record(stream, SECONDS * 1000);
-    stream.getTracks().forEach((track) => track.stop());
-    speakers.close();
-
-    update({ status: "analyzing" });
-    const response = await fetch(API_URL, { method: "POST", body: audio });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.detail ?? `Server error ${response.status}`);
-    update({ status: "done", ...result });
-  } catch (error) {
-    update({ status: "error", error: error.message });
-  }
-}
-
-function record(stream, milliseconds) {
-  return new Promise((resolve) => {
-    const recorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
-    const chunks = [];
-    recorder.ondataavailable = (event) => chunks.push(event.data);
-    recorder.onstop = () => resolve(new Blob(chunks, { type: "audio/webm" }));
-    recorder.start();
-    setTimeout(() => recorder.stop(), milliseconds);
+try {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: streamId } },
   });
+  const speakers = new AudioContext();
+  speakers.createMediaStreamSource(stream).connect(speakers.destination);
+
+  const recorder = new MediaRecorder(stream);
+  recorder.start();
+  await new Promise((resolve) => setTimeout(resolve, SECONDS * 1000));
+  recorder.stop();
+  const { data } = await new Promise((resolve) => (recorder.ondataavailable = resolve));
+  stream.getTracks().forEach((track) => track.stop());
+
+  const response = await fetch(API_URL, { method: "POST", body: data });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.detail ?? `Server error ${response.status}`);
+  chrome.runtime.sendMessage({ title, ...result });
+} catch (error) {
+  chrome.runtime.sendMessage({ title, error: error.message });
 }
