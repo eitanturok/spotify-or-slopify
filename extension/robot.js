@@ -9,11 +9,11 @@ const robot = (size) => `<svg viewBox="0 0 32 32" width="${size}" height="${size
   <circle cx="13.2" cy="19" r="1.5" fill="currentColor"/>
   <circle cx="18.8" cy="19" r="1.5" fill="currentColor"/>
   <path d="M13 25.3h6" stroke="#121212" stroke-width="1.6" stroke-linecap="round"/>
-</svg>`;
+</svg>`
 
 const level = (probability) =>
   probability === undefined ? { label: "Checking…", color: "#6a6a6a" } :
   probability === null ? { label: "Can't check this song", color: "#4d4d4d" } :
   probability < 0.05 ? { label: "Sounds human-made", color: "#8a8a8a" } :
   probability < 0.5 ? { label: "Hard to tell", color: "#f5a623", showPercent: true } :
-  { label: "Likely AI-generated", color: "#e5484d" };
+  { label: "Likely AI-generated", color: "#e5484d" }

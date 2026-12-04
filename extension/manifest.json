@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Slopify – AI music detector",
   "short_name": "Slopify",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Shows whether the song playing on the Spotify Web Player sounds AI-generated. Runs on your computer. Not affiliated with Spotify.",
   "icons": {
     "16": "icons/16.png",
@@ -22,7 +22,6 @@
       ],
       "js": [
         "robot.js",
-        "weights.js",
         "lofcz_tg.js",
         "lofcz.js",
         "content.js"

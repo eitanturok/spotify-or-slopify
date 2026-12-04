@@ -16,7 +16,7 @@ Not affiliated with Spotify.
 
 1. A content script reads the playing song's title and album from Spotify's now-playing bar.
 2. It fetches the album's public embed page, `open.spotify.com/embed/album/<id>`, which lists a 30-second preview MP3 for every track, and picks the playing song by title.
-3. It downloads the preview, lets Chrome decode it to 16 kHz mono, and scores it with the [lofcz vocoder fakeprint](https://github.com/lofcz/ai-music-detector): average the 1–8 kHz spectrum, subtract its lower hull, and run the leftover peaks through a logistic regression. AI vocoders leave faint, regularly spaced peaks there that real recordings don't. It's about 50 lines of plain JavaScript (`extension/lofcz.js`) plus 3,585 weights (`extension/weights.js`, 19 KB) copied from lofcz's `ai_music_detector.onnx`. The same detector is also compiled from [tinygrad](https://github.com/tinygrad/tinygrad) to WebAssembly (`extension/lofcz_tg.js`, 192 KB including its FFT tables), and that's what runs. If WebAssembly fails to load, the plain JavaScript version runs instead.
+3. It downloads the preview, lets Chrome decode it to 16 kHz mono, and scores it with the [lofcz vocoder fakeprint](https://github.com/lofcz/ai-music-detector): average the 1–8 kHz spectrum, subtract its lower hull, and run the leftover peaks through a logistic regression. AI vocoders leave faint, regularly spaced peaks there that real recordings don't. The detector is written in [tinygrad](https://github.com/tinygrad/tinygrad) and compiled to WebAssembly (`extension/lofcz_tg.js`, 192 KB including its FFT tables and lofcz's 3,585 weights from `ai_music_detector.onnx`, kept in `weights.npy`).
 
 There's no tab recording, which wouldn't work anyway: Spotify's web player audio is DRM-protected, so browsers hand extensions silence. [Spot-if-AI](https://github.com/QosmoInc/Spot-if-AI) and [Soulless](https://github.com/Prototypr/ai-music-classifier) use preview clips for the same reason.
 
@@ -26,20 +26,21 @@ Go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**
 
 ## Speed and accuracy check
 
-Checking a song takes about 0.2–0.4 seconds from the moment it starts playing, mostly downloading the preview. The detector itself takes about 50 ms (tinygrad WebAssembly) or 25 ms (plain JavaScript fallback).
+Checking a song takes about 0.2–0.4 seconds from the moment it starts playing, mostly downloading the preview. The detector itself takes about 50 ms.
 
 Chrome decodes and resamples the MP3 itself. On 200 eval clips (100 human hits, 80 songs by AI artists on Spotify, 20 Suno songs), the in-browser scores match the Python reference (ffmpeg + `torchaudio.transforms.Resample`) with correlation 0.9999 and a maximum difference of 0.049. No song changed color.
 
 ## Rebuild the tinygrad WebAssembly
 
-`export_lofcz.py` writes the detector in tinygrad (FFT as radix-16 Cooley-Tukey matmuls), searches kernels with `BEAM=2`, exports with `extra/export_model.py` (`target="wasm"`), and compiles the C with Emscripten. Built with tinygrad master `44b82321960c18aa4ed43634e2b9f852fe72b463`, plus a two-line fix in `export_model.py` for two different kernels that get the same name.
+`export_lofcz.py` writes the detector in tinygrad (FFT as radix-16 Cooley-Tukey matmuls), searches kernels with `BEAM=2`, exports with `extra/export_model.py` (`target="wasm"`), and compiles the C with Emscripten. Built with tinygrad master `44b82321960c18aa4ed43634e2b9f852fe72b463`, plus a small fix in `export_model.py` for two different kernels that get the same name (`tinygrad_export_fix.patch`).
 
 ```bash
+git -C /path/to/tinygrad apply $PWD/tinygrad_export_fix.patch
 source ~/emsdk/emsdk_env.sh
 BEAM=2 DEV=CPU PYTHONPATH=/path/to/tinygrad python export_lofcz.py
 ```
 
-The model has a fixed input size: 118 frames, which covers previews up to 30.2 seconds. Shorter previews are zero-padded, and a frame count input averages only the real frames. On the 200 eval clips it matches the plain JavaScript to within 0.0002, and no song changes color. In Chrome it takes about 49 ms per preview against 23 ms for plain JavaScript (setup 14 ms), because matmul FFTs do more arithmetic than a radix-2 FFT.
+The model has a fixed input size: 118 frames, which covers previews up to 30.2 seconds. Shorter previews are zero-padded, and a frame count input averages only the real frames. On the 200 eval clips it matches the Python reference to within 0.049, and no song changes color. In Chrome it takes about 49 ms per preview (setup 14 ms).
 
 ## Publish to the Chrome Web Store
 
@@ -65,7 +66,7 @@ It never flagged a human song, and it caught 84 of 100 AI songs. AI songs that w
 
 | Model | Why | Catch |
 | --- | --- | --- |
-| [lofcz fakeprint](https://github.com/lofcz/ai-music-detector) | Used here. 3,585 weights, plain JS. | Misses AI songs whose vocoder peaks were mastered away. |
+| [lofcz fakeprint](https://github.com/lofcz/ai-music-detector) | Used here. 3,585 weights, run with tinygrad. | Misses AI songs whose vocoder peaks were mastered away. |
 | [SONICS](https://huggingface.co/awsaf49/sonics-spectttra-alpha-120s) | Used in v1.1. Small, MIT. | Trained on 2024 Suno and Udio. Scored many 2026 AI songs as human. |
 | [Soulless classifier](https://github.com/Prototypr/ai-music-classifier) | SONICS + vocoder fakeprint + metadata, built for 30s previews. MIT. | About 2.9 GB of weights. |
 | [MusicDET](https://github.com/Chaolei98/MusicDET) (ICML 2026) | Trained on real music only, so it should generalize to unseen generators. | No trained weights released. |
