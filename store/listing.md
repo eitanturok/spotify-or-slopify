@@ -12,13 +12,13 @@ Shows whether the song playing on the Spotify Web Player sounds AI-generated. Ru
 
 Slopify adds a small robot under the + button of the song playing on the Spotify Web Player (open.spotify.com). Its color shows how likely the song is to be AI-generated:
 
-• Gray: sounds human-made (under 33%)
-• Orange, with a percentage: hard to tell (33–66%)
-• Red: likely AI-generated (over 66%)
+• Gray: sounds human-made (under 5%)
+• Orange, with a percentage: hard to tell (5–50%)
+• Red: likely AI-generated (50% or more)
 
 Click the extension icon to see the song, the result, and what Slopify is doing right now.
 
-How it works: Slopify listens to Spotify's own 30-second preview of each song and checks it with SONICS, an open-source AI-music detector (ICLR 2025). Everything runs on your computer. Nothing is sent to any server, and no account is needed.
+How it works: Slopify listens to Spotify's own 30-second preview of each song and checks it for the faint "fakeprint" that AI vocoders leave in the sound, using the open-source lofcz detector. Everything runs on your computer. Nothing is sent to any server, and no account is needed.
 
 Good to know:
 • It only hears the 30-second preview, not the whole song.
@@ -40,9 +40,8 @@ Shows whether the song currently playing on the Spotify Web Player is likely AI-
 ## Permission justifications
 
 - **storage:** Saves the most recent result locally so the popup can show it. Nothing leaves the browser.
-- **offscreen:** Runs the bundled AI-music detection model (WebAssembly) in an offscreen page, because extension service workers can't decode audio.
 - **Content script on https://open.spotify.com/*:** Reads the playing song's title and album from the page, fetches Spotify's public embed page and 30-second preview for that song, and shows the result next to the song.
-- **Remote code:** None. All code and the model are bundled in the package. `wasm-unsafe-eval` is only needed to run the bundled onnxruntime WebAssembly.
+- **Remote code:** None. All code and the detector weights are bundled in the package.
 
 ## Privacy tab
 

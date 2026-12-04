@@ -1,6 +1,6 @@
 # Slopify privacy policy
 
-Last updated: December 3, 2026
+Last updated: December 4, 2026
 
 Slopify does not collect, store on a server, sell, or share any personal data.
 
@@ -10,7 +10,7 @@ When you play a song on the Spotify Web Player (open.spotify.com), Slopify:
 
 1. Reads the song's title and album link from the page.
 2. Fetches Spotify's public embed page for that album and the song's 30-second preview from Spotify's servers (`open.spotify.com` and `p.scdn.co`).
-3. Analyzes the preview on your computer with a model bundled inside the extension.
+3. Analyzes the preview on your computer with a small detector bundled inside the extension.
 
 ## What it stores
 

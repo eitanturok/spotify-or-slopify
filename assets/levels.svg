@@ -13,7 +13,7 @@
   <path d="M13 25.3h6" stroke="#121212" stroke-width="1.6" stroke-linecap="round"/>
 </g>
 <text x="64" y="88" text-anchor="middle" fill="#8a8a8a" font-family="system-ui, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Human</text>
-<text x="64" y="106" text-anchor="middle" fill="#8a8a8a" font-family="system-ui, Helvetica, Arial, sans-serif" font-size="12">under 33%</text>
+<text x="64" y="106" text-anchor="middle" fill="#8a8a8a" font-family="system-ui, Helvetica, Arial, sans-serif" font-size="12">under 5%</text>
 <g transform="translate(156 12) scale(1.75)" color="#f5a623">
   <path d="M16 10V4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
   <circle cx="16" cy="3.6" r="2.4" fill="currentColor"/>
@@ -26,8 +26,8 @@
   <circle cx="18.8" cy="19" r="1.5" fill="currentColor"/>
   <path d="M13 25.3h6" stroke="#121212" stroke-width="1.6" stroke-linecap="round"/>
 </g>
-<text x="184" y="88" text-anchor="middle" fill="#f5a623" font-family="system-ui, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Unsure · 45%</text>
-<text x="184" y="106" text-anchor="middle" fill="#8a8a8a" font-family="system-ui, Helvetica, Arial, sans-serif" font-size="12">33–66%</text>
+<text x="184" y="88" text-anchor="middle" fill="#f5a623" font-family="system-ui, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Unsure · 30%</text>
+<text x="184" y="106" text-anchor="middle" fill="#8a8a8a" font-family="system-ui, Helvetica, Arial, sans-serif" font-size="12">5–50%</text>
 <g transform="translate(276 12) scale(1.75)" color="#e5484d">
   <path d="M16 10V4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
   <circle cx="16" cy="3.6" r="2.4" fill="currentColor"/>
@@ -41,7 +41,7 @@
   <path d="M13 25.3h6" stroke="#121212" stroke-width="1.6" stroke-linecap="round"/>
 </g>
 <text x="304" y="88" text-anchor="middle" fill="#e5484d" font-family="system-ui, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">AI</text>
-<text x="304" y="106" text-anchor="middle" fill="#8a8a8a" font-family="system-ui, Helvetica, Arial, sans-serif" font-size="12">over 66%</text>
+<text x="304" y="106" text-anchor="middle" fill="#8a8a8a" font-family="system-ui, Helvetica, Arial, sans-serif" font-size="12">50% or more</text>
 <g transform="translate(396 12) scale(1.75)" color="#6a6a6a">
   <path d="M16 10V4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
   <circle cx="16" cy="3.6" r="2.4" fill="currentColor"/>

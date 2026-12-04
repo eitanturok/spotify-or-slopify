@@ -14,6 +14,6 @@ const robot = (size) => `<svg viewBox="0 0 32 32" width="${size}" height="${size
 const level = (probability) =>
   probability === undefined ? { label: "Checking…", color: "#6a6a6a" } :
   probability === null ? { label: "Can't check this song", color: "#4d4d4d" } :
-  probability < 1 / 3 ? { label: "Sounds human-made", color: "#8a8a8a" } :
-  probability < 2 / 3 ? { label: "Hard to tell", color: "#f5a623", showPercent: true } :
+  probability < 0.05 ? { label: "Sounds human-made", color: "#8a8a8a" } :
+  probability < 0.5 ? { label: "Hard to tell", color: "#f5a623", showPercent: true } :
   { label: "Likely AI-generated", color: "#e5484d" };

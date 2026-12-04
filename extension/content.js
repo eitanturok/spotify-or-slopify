@@ -15,9 +15,7 @@ async function check(song, album, title) {
     if (!preview) return { error: "Spotify doesn't have a 30-second preview of this song, so we can't check it." };
 
     save(song, { step: 2 });
-    const result = await chrome.runtime.sendMessage({ preview });
-    if (result.error) throw new Error(result.error);
-    return result;
+    return await detect(preview);
   } catch (error) {
     console.error("[slopify]", error);
     return { error: "Something went wrong checking this song. Try playing it again." };
