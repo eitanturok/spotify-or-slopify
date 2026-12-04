@@ -20,6 +20,13 @@ Not affiliated with Spotify.
 
 There's no tab recording, which wouldn't work anyway: Spotify's web player audio is DRM-protected, so browsers hand extensions silence. [Spot-if-AI](https://github.com/QosmoInc/Spot-if-AI) and [Soulless](https://github.com/Prototypr/ai-music-classifier) use preview clips for the same reason.
 
+## Where the detector comes from
+
+- **Method:** D. Afchar, G. Meseguer-Brocal, K. Akesbi and R. Hennequin (Deezer Research), [A Fourier Explanation of AI-music Artifacts](https://arxiv.org/abs/2506.19108), ISMIR 2025. They prove that the upsampling (transposed convolution) layers in AI music generators leave small, regularly spaced peaks in the spectrum, set by the architecture rather than the training data, and detect AI music from these "fakeprints".
+- **Model and weights:** [lofcz/ai-music-detector](https://github.com/lofcz/ai-music-detector) (MIT), an open-source implementation of that method. We use its `ai_music_detector.onnx`, a logistic regression on the fakeprint trained on real music from FMA and AI songs from SONICS (Suno and Udio). Its 3,585 weights and bias are copied into `weights.npy`.
+- **Deezer's own code** for the paper, [deezer/ismir25-ai-music-detector](https://github.com/deezer/ismir25-ai-music-detector), is CC BY-NC 4.0 and is not used here. Deezer says the work led to patent applications in December 2024, so check before any commercial use.
+- **Runtime:** [tinygrad](https://github.com/tinygrad/tinygrad), compiled to WebAssembly with Emscripten.
+
 ## Install from source
 
 Go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and pick `extension/`. Then refresh your Spotify tab.
@@ -32,7 +39,7 @@ Chrome decodes and resamples the MP3 itself. On 200 eval clips (100 human hits, 
 
 ## Rebuild the tinygrad WebAssembly
 
-`export_lofcz.py` writes the detector in tinygrad (FFT as radix-16 Cooley-Tukey matmuls), searches kernels with `BEAM=2`, exports with `extra/export_model.py` (`target="wasm"`), and compiles the C with Emscripten. Built with tinygrad master `44b82321960c18aa4ed43634e2b9f852fe72b463`, plus a small fix in `export_model.py` for two different kernels that get the same name (`tinygrad_export_fix.patch`).
+`export_lofcz.py` writes the detector in tinygrad (FFT as radix-16 Cooley-Tukey matmuls), searches kernels with `BEAM=2`, exports with `extra/export_model.py` (`target="wasm"`), and compiles the C with Emscripten. Built with tinygrad master `44b82321960c18aa4ed43634e2b9f852fe72b463`, plus a small fix in `export_model.py` (`tinygrad_export_fix.patch`): it stores generated kernels in a dict keyed by kernel name, and two different kernels in this model get the same name, so the second silently replaced the first and the exported WebAssembly computed the wrong answer. The patch gives the second kernel a unique name.
 
 ```bash
 git -C /path/to/tinygrad apply $PWD/tinygrad_export_fix.patch
