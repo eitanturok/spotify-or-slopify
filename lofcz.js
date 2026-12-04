@@ -39,6 +39,37 @@ function aiProbability(audio) {
   return 1 / (1 + Math.exp(-logit));
 }
 
+// The same detector compiled from tinygrad to WebAssembly (export_lofcz.py, lofcz_tg.js). Falls back to aiProbability above.
+const FRAMES = 118, PADDED = HOP * (FRAMES + 1); // fixed input size: previews up to 30.2 s
+let tinygrad;
+function loadTinygrad() {
+  tinygrad ??= lofczWasm().then((wasm) => {
+    const weights = Uint8Array.from(atob(LOFCZ_TG_WEIGHTS.data), (c) => c.charCodeAt(0));
+    let offset = 0;
+    LOFCZ_TG_WEIGHTS.sizes.forEach((size, i) => {
+      const ptr = wasm._malloc(size * 4);
+      wasm.HEAPU8.set(weights.subarray(offset, offset + size * 4), ptr);
+      wasm._set_buf(i, ptr);
+      offset += size * 4;
+    });
+    const output = wasm._malloc(4), audio = wasm._malloc(PADDED * 4), frames = wasm._malloc(4);
+    return (clip) => {
+      clip = clip.subarray(0, FRAMES * HOP - 1);
+      const padded = new Float32Array(PADDED); // reflect-pad by HOP on each side, then zeros
+      for (let i = 0; i < Math.min(PADDED, clip.length + 2 * HOP); i++) {
+        const j = Math.abs(i - HOP);
+        padded[i] = clip[j < clip.length ? j : 2 * clip.length - 2 - j];
+      }
+      wasm.HEAPU8.set(new Uint8Array(padded.buffer), audio);
+      wasm.HEAPU8.set(new Uint8Array(Float32Array.of(Math.floor(clip.length / HOP) + 1).buffer), frames);
+      wasm._net(output, audio, frames);
+      const logit = new Float32Array(wasm.HEAPU8.slice(output, output + 4).buffer)[0];
+      return 1 / (1 + Math.exp(-logit));
+    };
+  });
+  return tinygrad;
+}
+
 async function detect(preview) {
   const mp3 = await (await fetch(preview)).arrayBuffer();
   const decoded = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(mp3); // Chrome resamples to 16 kHz
@@ -47,5 +78,10 @@ async function detect(preview) {
     const channel = decoded.getChannelData(c);
     for (let i = 0; i < audio.length; i++) audio[i] += channel[i] / decoded.numberOfChannels;
   }
-  return { probability: aiProbability(audio) };
+  try {
+    return { probability: (await loadTinygrad())(audio) };
+  } catch (error) {
+    console.warn("[slopify] tinygrad WebAssembly failed, using plain JavaScript", error);
+    return { probability: aiProbability(audio) };
+  }
 }
