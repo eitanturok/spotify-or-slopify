@@ -4,7 +4,7 @@
 
 A Chrome extension that puts a little robot under the + button of the song playing on the [Spotify Web Player](https://open.spotify.com). Its color shows how likely the song is to be AI-generated:
 
-<img src="assets/levels.svg" width="488" alt="Gray robot: human, under 5%. Orange robot with a percentage: unsure, 5–50%. Red robot: AI, 50% or more. Pulsing gray: checking.">
+<img src="assets/levels.svg" width="488" alt="Gray robot: human, under 5%. Orange robot with a percentage: unsure, 5–50%. Red robot with a percentage: AI, 50% or more. Pulsing gray: checking.">
 
 **It runs 100% on your computer.** The only network requests are to Spotify itself, for its public embed page and 30-second preview. Nothing is sent to any other server. See [PRIVACY.md](PRIVACY.md).
 

@@ -16,4 +16,4 @@ const level = (probability) =>
   probability === null ? { label: "Can't check this song", color: "#4d4d4d" } :
   probability < 0.05 ? { label: "Sounds human-made", color: "#8a8a8a" } :
   probability < 0.5 ? { label: "Hard to tell", color: "#f5a623", showPercent: true } :
-  { label: "Likely AI-generated", color: "#e5484d" }
+  { label: "Likely AI-generated", color: "#e5484d", showPercent: true }

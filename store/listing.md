@@ -14,7 +14,7 @@ Slopify adds a small robot under the + button of the song playing on the Spotify
 
 • Gray: sounds human-made (under 5%)
 • Orange, with a percentage: hard to tell (5–50%)
-• Red: likely AI-generated (50% or more)
+• Red, with a percentage: likely AI-generated (50% or more)
 
 Click the extension icon to see the song, the result, and what Slopify is doing right now.
 
