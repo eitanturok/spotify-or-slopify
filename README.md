@@ -39,10 +39,9 @@ Chrome decodes and resamples the MP3 itself. On 200 eval clips (100 human hits, 
 
 ## Rebuild the tinygrad WebAssembly
 
-`export_lofcz.py` writes the detector in tinygrad (FFT as radix-16 Cooley-Tukey matmuls), searches kernels with `BEAM=2`, exports with `extra/export_model.py` (`target="wasm"`), and compiles the C with Emscripten. Built with tinygrad master `44b82321960c18aa4ed43634e2b9f852fe72b463`, plus a small fix in `export_model.py` (`tinygrad_export_fix.patch`): it stores generated kernels in a dict keyed by kernel name, and two different kernels in this model get the same name, so the second silently replaced the first and the exported WebAssembly computed the wrong answer. The patch gives the second kernel a unique name.
+`export_lofcz.py` writes the detector in tinygrad (FFT as radix-16 Cooley-Tukey matmuls), searches kernels with `BEAM=2`, exports with `extra/export_model.py` (`target="wasm"`), and compiles the C with Emscripten. Built with tinygrad master `44b82321960c18aa4ed43634e2b9f852fe72b463`.
 
 ```bash
-git -C /path/to/tinygrad apply $PWD/tinygrad_export_fix.patch
 source ~/emsdk/emsdk_env.sh
 BEAM=2 DEV=CPU PYTHONPATH=/path/to/tinygrad python export_lofcz.py
 ```
